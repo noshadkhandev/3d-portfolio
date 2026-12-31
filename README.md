@@ -12,7 +12,7 @@ Use Node 24 and npm. Run `npm ci`, copy `.env.example` to `.env.local`, then run
 
 ## Email and deployment
 
-1. Add a sending domain in Resend and verify DNS. Store a sending key in RESEND_API_KEY and set CONTACT_FROM to an address on that domain. Keep secrets server-side. The API sends plain text to the configured portfolio email. Missing credentials give HTTP 503. Use provider quotas and Vercel firewall rate limits on POST /api/contact before opening traffic.
+1. Submit a test inquiry on the production site and activate FormSubmit from the inbox configured in app/data.ts. Check spam if necessary. Submit another test after activation to verify delivery. The contact API passes validated inquiries to FormSubmit. No email API key is required.
 2. Push this project to a private Git repository. Import it into Vercel with the Next.js preset, Node 24 and the default root. Set SITE_URL to the full public HTTPS origin without a trailing slash, plus the two email variables. Set the build command to npm run build.
 3. Deploy. Check /sitemap.xml, /robots.txt, /opengraph-image and the downloaded CV. Send a test message and confirm inbox delivery. Redeploy after changing the origin.
 

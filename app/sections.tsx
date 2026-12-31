@@ -33,6 +33,7 @@ export function Contact() {
           const fields = Object.fromEntries(new FormData(form));
           setDraft("");
           set("Sending");
+          let activation = false;
           try {
             const r = await fetch("/api/contact", {
               method: "POST",
@@ -45,9 +46,11 @@ export function Contact() {
               );
               return;
             }
-            if (!r.ok || !(await r.json()).ok) throw Error();
+            const result = await r.json();
+            activation = result.activation === true;
+            if (!r.ok || !result.ok) throw Error();
             form.reset();
-            set("Thank you! Your message was sent.");
+            set("Thank you! Your message was submitted.");
           } catch {
             const subject = encodeURIComponent(
               "Portfolio inquiry • " + fields.project,
@@ -63,7 +66,9 @@ export function Contact() {
             );
             setDraft(`mailto:${person.email}?subject=${subject}&body=${body}`);
             set(
-              "Sending couldn’t be confirmed. Open the draft below and press Send in your email app.",
+              activation
+                ? "Email delivery is awaiting activation. Please send the draft from your email app."
+                : "Sending couldn’t be confirmed. Open the draft below and press Send in your email app.",
             );
           }
         }}

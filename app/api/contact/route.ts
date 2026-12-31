@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { Resend } from "resend";
 import { person, services } from "../../data";
 const field = z.string().trim().min(2).max(140);
 const schema = z.object({
@@ -17,28 +16,35 @@ export async function POST(req: Request) {
     return new Response(null, { status: 400 });
   const input = schema.safeParse(await req.json().catch(() => null));
   if (!input.success) return new Response(null, { status: 422 });
-  const { name, email, project, budget, message } = input.data;
-  const from = process.env.CONTACT_FROM?.trim(),
-    key = process.env.RESEND_API_KEY?.trim();
-  if (!from || !key || from.includes("@your-verified-domain.com")) {
-    console.error("Contact email configuration missing or incomplete", {
-      apiKeySet: Boolean(key),
-      senderSet: Boolean(from && !from.includes("@your-verified-domain.com")),
-    });
-    return new Response(null, { status: 503 });
-  }
+  const site = new URL("/", req.url);
   try {
-    const result = await new Resend(key).emails.send({
-      from,
-      to: person.email,
-      replyTo: email,
-      subject: "Portfolio inquiry • " + project,
-      text: [name, email, project, budget, message].join("\n\n"),
+    const response = await fetch("https://formsubmit.co/ajax/" + person.email, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        Referer: site.href,
+      },
+      body: JSON.stringify({
+        ...input.data,
+        _subject: "Portfolio inquiry - " + input.data.project,
+        _url: site.href,
+      }),
+      signal: AbortSignal.timeout(12000),
     });
-    if (result.data?.id) return Response.json({ ok: true });
-    console.error("Resend rejected contact email", result.error?.name);
+    const result = await response.json();
+    if (/activat|confirm your email/i.test(result?.message ?? "")) {
+      return Response.json({ ok: false, activation: true }, { status: 503 });
+    }
+    if (
+      response.ok &&
+      (result?.success === true || result?.success === "true")
+    ) {
+      return Response.json({ ok: true });
+    }
+    console.error("FormSubmit rejected inquiry", response.status);
   } catch {
-    console.error("Contact email provider request failed");
+    console.error("FormSubmit unavailable or returned an invalid response");
   }
   return new Response(null, { status: 502 });
 }

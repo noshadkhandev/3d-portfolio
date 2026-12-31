@@ -1,13 +1,9 @@
-.link,
-.loading {
+.link {
   display: block;
   flex: none;
   width: 58px;
   aspect-ratio: 1;
   perspective: 400px;
-}
-.loading {
-  width: 98px;
 }
 .host,
 .spin {

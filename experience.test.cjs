@@ -34,7 +34,8 @@ const { chromium } = require("playwright"),
           };
         });
       await page.goto(base, { waitUntil: "domcontentloaded", timeout: 90000 });
-      await page.waitForSelector(".loader.out", { state: "attached" });
+      await page.waitForSelector("#Home h1");
+      assert.equal(await page.locator(".loader").count(), 0);
       return page;
     }
     const p = await create(true);

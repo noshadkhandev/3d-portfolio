@@ -131,7 +131,8 @@ const { chromium } = require("playwright"),
       };
     });
     await page.goto(base);
-    await page.waitForSelector(".loader.out", { state: "attached" });
+    await page.waitForSelector("#Home h1");
+    assert.equal(await page.locator(".loader").count(), 0);
     await page.locator(".stage .fallback").waitFor();
     await page.waitForFunction(() =>
       Array.from(document.querySelectorAll(".stage .fallback canvas")).every(

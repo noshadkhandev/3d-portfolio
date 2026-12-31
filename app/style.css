@@ -373,34 +373,6 @@ p {
   padding: 10px;
   border-radius: 12px;
 }
-.loader {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(#211240, #050505 48%);
-  z-index: 60;
-  font: 13px var(--mono);
-  transition: opacity 0.45s;
-  pointer-events: none;
-}
-.loader a {
-  animation: pulse 1s infinite;
-}
-.loader progress {
-  height: 4px;
-  accent-color: #916cff;
-}
-.out {
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.45s,
-    visibility 0s 0.45s;
-}
 .progress {
   position: fixed;
   top: 0;

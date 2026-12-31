@@ -170,17 +170,6 @@ nav [aria-current]:after {
 .talk {
   border-color: #9770ec99;
 }
-.loader {
-  color: white;
-}
-.loader button {
-  pointer-events: auto;
-  padding: 12px 18px;
-  color: #d2c5f6;
-}
-.loader span {
-  letter-spacing: 0.13em;
-}
 #Home {
   background:
     radial-gradient(
@@ -305,12 +294,6 @@ h1 {
 .show-stage:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -4px;
-}
-.loader:not(.out) {
-  pointer-events: auto;
-}
-.loader span {
-  animation: lift 0.45s both;
 }
 @media (max-width: 800px) {
   .intro .heroLinks .socials {

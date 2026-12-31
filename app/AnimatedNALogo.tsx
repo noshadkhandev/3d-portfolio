@@ -6,10 +6,8 @@ import { person } from "./data";
 import styles from "./logo.module.css";
 const Badge = dynamic(() => import("./LogoBadge"), { ssr: false });
 export default function AnimatedNALogo({
-  loading = false,
   onHome,
 }: {
-  loading?: boolean;
   onHome?: () => void;
 }) {
   const host = useRef<HTMLSpanElement>(null);
@@ -28,7 +26,7 @@ export default function AnimatedNALogo({
         rotateY: -65,
         scale: 0.58,
         y: 5,
-        duration: loading ? 0.55 : 1.1,
+        duration: 1.1,
         ease: "power3.out",
       });
       const observer = new IntersectionObserver(([entry]) => {
@@ -47,7 +45,7 @@ export default function AnimatedNALogo({
       media.revert();
       gsap.killTweensOf(turn);
     };
-  }, [loading]);
+  }, []);
   const art = (
     <span ref={host} className={styles.host}>
       <span ref={spin} className={styles.spin}>
@@ -56,12 +54,6 @@ export default function AnimatedNALogo({
       </span>
     </span>
   );
-  if (loading)
-    return (
-      <span className={styles.loading} aria-hidden>
-        {art}
-      </span>
-    );
   return (
     <a
       href="#Home"

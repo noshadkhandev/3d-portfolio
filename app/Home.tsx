@@ -130,12 +130,10 @@ export function Visual({
   mode = "devices",
   index = -1,
   progress = 0,
-  done,
 }: {
   mode?: string;
   index?: number;
   progress?: number;
-  done?: () => void;
 }) {
   const hero = mode === "devices" && index < 0;
   const ref = useRef<HTMLDivElement>(null),
@@ -144,7 +142,6 @@ export function Visual({
   useEffect(() => {
     const el = ref.current!;
     if (!document.createElement("canvas").getContext("webgl2")) {
-      done?.();
       return;
     }
     const observer = new IntersectionObserver(
@@ -156,7 +153,7 @@ export function Visual({
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [mode, done]);
+  }, [mode]);
   const paintFallback = useCallback(
     (canvas: HTMLCanvasElement | null) => {
       if (!canvas) return;
@@ -185,7 +182,6 @@ export function Visual({
           progress={progress}
           ready={() => {
             show(true);
-            done?.();
           }}
         />
       )}
@@ -195,9 +191,7 @@ export function Visual({
 export default function Home() {
   const [active, mark] = useState("Home"),
     [open, toggle] = useState(false),
-    [progress, set] = useState(0),
-    [loaded, load] = useState(0);
-  const done = useCallback(() => load(100), []);
+    [progress, set] = useState(0);
   useEffect(() => {
     let timer: number;
     const resize = new ResizeObserver(() => {
@@ -212,28 +206,8 @@ export default function Home() {
       resize.disconnect();
     };
   }, []);
-  const [devicesReady, deviceReady] = useState(false);
-  const ready = useCallback(() => deviceReady(true), []);
-  useEffect(() => {
-    if (devicesReady && loaded === 75) done();
-  }, [devicesReady, loaded, done]);
-
   useEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion:reduce)").matches;
-    const portrait = new Image(),
-      badge = new Image();
-    portrait.src = "/portrait.jpeg";
-    badge.src = "/na.png";
-    let complete = 0;
-    Promise.allSettled(
-      [portrait.decode(), badge.decode(), document.fonts.ready].map((task) =>
-        task.finally(() => {
-          const n = ++complete;
-          load((value) => Math.max(value, n * 25));
-        }),
-      ),
-    );
-    const timer = setTimeout(done, reduced ? 0 : 1600);
     gsap.registerPlugin(ScrollTrigger);
     const lenis = reduced
       ? null
@@ -331,22 +305,15 @@ export default function Home() {
     }
     if (!reduced) window.addEventListener("pointermove", pointer);
     return () => {
-      clearTimeout(timer);
       lenis?.destroy();
       ctx.revert();
       window.removeEventListener("pointermove", pointer);
     };
-  }, [done]);
+  }, []);
   return (
     <>
       <div className="progress" />
       <Cursor />
-      <div className={"loader " + (loaded === 100 ? "out" : "")}>
-        {loaded !== 100 && <AnimatedNALogo loading />}
-        <progress max={100} value={loaded} />
-        <span>NOWSHAD AHMAD / {loaded}%</span>
-        {loaded !== 100 && <button onClick={done}>Skip intro</button>}
-      </div>
       <header data-zone={active} className={progress > 0.05 ? "scrolled" : ""}>
         <AnimatedNALogo onHome={() => toggle(false)} />
         <nav className={open ? "open" : ""}>
@@ -411,7 +378,7 @@ export default function Home() {
           >
             <div className="orbit" />
             <div className="orbit second" />
-            <Visual progress={progress} done={ready} />
+            <Visual progress={progress} />
           </div>
           <div className="controls">
             <a href="#About">

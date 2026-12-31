@@ -189,6 +189,7 @@ export function Visual({
   );
 }
 export default function Home() {
+  const scroller = useRef<Lenis | null>(null);
   const [active, mark] = useState("Home"),
     [open, toggle] = useState(false),
     [progress, set] = useState(0);
@@ -212,6 +213,7 @@ export default function Home() {
     const lenis = reduced
       ? null
       : new Lenis({ autoRaf: true, anchors: true, lerp: 0.13 });
+    scroller.current = lenis;
     lenis?.on("scroll", ScrollTrigger.update);
     const ctx = gsap.context(() => {
       links.forEach((id) =>
@@ -305,6 +307,7 @@ export default function Home() {
     }
     if (!reduced) window.addEventListener("pointermove", pointer);
     return () => {
+      scroller.current = null;
       lenis?.destroy();
       ctx.revert();
       window.removeEventListener("pointermove", pointer);
@@ -316,7 +319,10 @@ export default function Home() {
       <Cursor />
       <header data-zone={active} className={progress > 0.05 ? "scrolled" : ""}>
         <AnimatedNALogo onHome={() => toggle(false)} />
-        <nav className={open ? "open" : ""}>
+        <nav
+          className={open ? "open" : ""}
+          data-lenis-prevent={open || undefined}
+        >
           {links.map((l) => (
             <a
               key={l}
@@ -327,6 +333,38 @@ export default function Home() {
               {l}
             </a>
           ))}
+          <a
+            href="#footer"
+            className="footer-link"
+            onClick={(event) => {
+              event.preventDefault();
+              // Keep Lenis from starting a second anchor scroll before the menu closes.
+              event.stopPropagation();
+              toggle(false);
+              requestAnimationFrame(() => {
+                const footer = document.getElementById("footer");
+                if (!footer) return;
+                const finish = () => {
+                  // Late layout changes can move the footer during the long scroll.
+                  footer.scrollIntoView({
+                    block: "start",
+                    behavior: "instant",
+                  });
+                  footer.focus({ preventScroll: true });
+                };
+                const lenis = scroller.current;
+                if (
+                  !lenis ||
+                  matchMedia("(prefers-reduced-motion: reduce)").matches
+                )
+                  return finish();
+                lenis.resize();
+                lenis.scrollTo(footer, { duration: 1.1, onComplete: finish });
+              });
+            }}
+          >
+            Footer
+          </a>
         </nav>
         <Theme />
         <a
@@ -413,7 +451,7 @@ export default function Home() {
         <Process />
         <Contact />
       </main>
-      <footer>
+      <footer id="footer" tabIndex={-1}>
         <div className="flex flex-wrap items-center justify-between gap-6">
           <AnimatedNALogo />
           <Socials />
@@ -424,8 +462,8 @@ export default function Home() {
             Back to top <ArrowUp />
           </a>
         </div>
-        <FooterName name={person.name.split(" ")[0].toUpperCase()} />
-        © {new Date().getFullYear()} {person.name}
+        <FooterName name={person.name.split(" ")[0].toUpperCase()} />©{" "}
+        {new Date().getFullYear()} {person.name}
       </footer>
       <a
         className="whatsapp magnetic"

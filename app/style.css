@@ -791,6 +791,9 @@ textarea {
   margin-top: 16px;
   overflow-wrap: anywhere;
 }
+.footer-link {
+  display: none;
+}
 footer {
   color: #aaa;
   font-size: 14px;
@@ -869,6 +872,12 @@ strong span:hover {
   .menu {
     display: block;
   }
+  nav .footer-link {
+    display: flex;
+  }
+  nav.open > a {
+    flex-shrink: 0;
+  }
   .talk {
     margin-left: auto;
   }
@@ -884,7 +893,9 @@ strong span:hover {
     height: calc(100dvh - 80px);
     background: #09080f;
     flex-direction: column;
-    justify-content: center;
+    justify-content: safe center;
+    padding-block: 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    overscroll-behavior: contain;
     font: 32px var(--head);
     gap: 25px;
   }
@@ -1033,7 +1044,20 @@ strong span:hover {
     inset: 0;
   }
   footer {
-    padding-bottom: 80px;
+    text-align: center;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    /* Keep animated canvas overflow out of the page's scroll range. */
+    overflow: clip;
+  }
+  footer > .flex > a:first-child {
+    height: 50px;
+  }
+  footer > .flex {
+    flex-flow: column nowrap;
+    gap: 22px;
+  }
+  footer strong {
+    margin-block: 32px;
   }
 }
 @media (max-width: 390px) {

@@ -8,6 +8,7 @@ export { Skills, Gallery } from "./Showcase";
 export { Credentials } from "./Credentials";
 export function Contact() {
   const [state, set] = useState("");
+  const [draft, setDraft] = useState("");
   return (
     <section id="Contact" className="split">
       <div>
@@ -29,21 +30,40 @@ export function Contact() {
         onSubmit={async (e) => {
           e.preventDefault();
           const form = e.currentTarget;
+          const fields = Object.fromEntries(new FormData(form));
+          setDraft("");
           set("Sending");
           try {
             const r = await fetch("/api/contact", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(Object.fromEntries(new FormData(form))),
+              body: JSON.stringify(fields),
             });
-            if (!r.ok) throw Error();
+            if (r.status === 422) {
+              set(
+                "Check your email and enter at least 10 characters in the description.",
+              );
+              return;
+            }
+            if (!r.ok || !(await r.json()).ok) throw Error();
             form.reset();
             set("Thank you! Your message was sent.");
           } catch {
+            const subject = encodeURIComponent(
+              "Portfolio inquiry • " + fields.project,
+            );
+            const body = encodeURIComponent(
+              [
+                fields.name,
+                fields.email,
+                fields.project,
+                fields.budget,
+                fields.message,
+              ].join("\r\n\r\n"),
+            );
+            setDraft(`mailto:${person.email}?subject=${subject}&body=${body}`);
             set(
-              "Message not sent. Please email " +
-                person.email +
-                " or use WhatsApp.",
+              "Sending couldn’t be confirmed. Open the draft below and press Send in your email app.",
             );
           }
         }}
@@ -119,7 +139,14 @@ export function Contact() {
             <ArrowUpRight />
           )}
         </button>
-        <div role="status">{state}</div>
+        <div role="status">
+          {state}
+          {draft && (
+            <a href={draft} className="underline">
+              <Mail size={18} /> Open email draft
+            </a>
+          )}
+        </div>
       </form>
     </section>
   );
